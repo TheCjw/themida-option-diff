@@ -9,21 +9,19 @@ SECTION_HEADER = "[SECURE_ENGINE]"
 
 BASELINE = "baseline"
 ALL_ON = "all_on"
-OPT_PREFIX = "opt__"
-XB_PREFIX = "xb__"
 
 PROTECTION_OPTIONS: "OrderedDict[str, List[Tuple[str, str]]]" = OrderedDict(
     [
-        ("ANTIDEBUG", [("OPTION_PROTECTION_IS_ANTIDEBUG", "true")]),
-        ("API_WRAPPER_ENABLED", [("OPTION_PROTECTION_IS_API_WRAPPER_ENABLED", "true")]),
-        ("FILE_REGISTRY_MONITORS", [("OPTION_PROTECTION_IS_FILE_REGISTRY_MONITORS", "true")]),
-        ("ENTRYPOINT_OBFUSCATION", [("OPTION_PROTECTION_IS_ENTRYPOINT_OBFUSCATION", "true")]),
-        ("ANTIPATCHING", [("OPTION_PROTECTION_IS_ANTIPATCHING", "true")]),
-        ("SANDBOX_MONITORS", [("OPTION_PROTECTION_IS_SANDBOX_MONITORS", "true")]),
-        ("VMWARE_SUPPORT", [("OPTION_PROTECTION_IS_VMWARE_SUPPORT", "false")]),
-        ("INTEGRITY_CHECKS", [("OPTION_MACROS_INTEGRITY_CHECKS", "true")]),
+        ("antidebug_on", [("OPTION_PROTECTION_IS_ANTIDEBUG", "true")]),
+        ("api_wrapper_on", [("OPTION_PROTECTION_IS_API_WRAPPER_ENABLED", "true")]),
+        ("file_registry_monitor_on", [("OPTION_PROTECTION_IS_FILE_REGISTRY_MONITORS", "true")]),
+        ("entrypoint_obfuscation_on", [("OPTION_PROTECTION_IS_ENTRYPOINT_OBFUSCATION", "true")]),
+        ("antipatching_on", [("OPTION_PROTECTION_IS_ANTIPATCHING", "true")]),
+        ("sandbox_monitor_on", [("OPTION_PROTECTION_IS_SANDBOX_MONITORS", "true")]),
+        ("vm_detection_on", [("OPTION_PROTECTION_IS_VMWARE_SUPPORT", "false")]),
+        ("integrity_checks_on", [("OPTION_MACROS_INTEGRITY_CHECKS", "true")]),
         (
-            "COMPRESSION",
+            "compression_on",
             [
                 ("OPTION_COMPRESSION_COMPRESS_APPLICATION", "true"),
                 ("OPTION_COMPRESSION_COMPRESS_RESOURCES", "true"),
@@ -36,13 +34,13 @@ PROTECTION_OPTIONS: "OrderedDict[str, List[Tuple[str, str]]]" = OrderedDict(
 XBUNDLER_OPTIONS: "OrderedDict[str, List[str]]" = OrderedDict(
     [
         (
-            "HOOK_GETPROFILE",
+            "xbundler_hook_getprofile_on",
             [
                 "OPTION_XBUNDLER_HOOK_FIND_NEXT_FILE",
                 "OPTION_XBUNDLER_IS_SUPPORT_GETPRIVATEPROFILE",
             ],
         ),
-        ("MAXIMIZE_SPEED", ["OPTION_XBUNDLER_MAXIMIZE_SPEED"]),
+        ("xbundler_maximize_speed_on", ["OPTION_XBUNDLER_MAXIMIZE_SPEED"]),
     ]
 )
 
@@ -65,11 +63,11 @@ def off_value(key: str) -> str:
 
 
 def variant_names() -> List[str]:
-    return [BASELINE] + [OPT_PREFIX + name for name in PROTECTION_OPTIONS] + [ALL_ON]
+    return [BASELINE] + list(PROTECTION_OPTIONS.keys()) + [ALL_ON]
 
 
 def bundled_variant_names() -> List[str]:
-    return [BASELINE] + [XB_PREFIX + name for name in XBUNDLER_OPTIONS] + [ALL_ON]
+    return [BASELINE] + list(XBUNDLER_OPTIONS.keys()) + [ALL_ON]
 
 
 def bundler_files() -> List[Tuple[str, str]]:
@@ -162,17 +160,11 @@ class TmdProject:
             for key in ALL_PROTECTION_KEYS:
                 self.set(key, on_value(key))
             return
-        if variant.startswith(OPT_PREFIX):
-            name = variant[len(OPT_PREFIX):]
-            if name not in PROTECTION_OPTIONS:
-                raise ValueError(f"unknown protection option: {name}")
-            for key, on in PROTECTION_OPTIONS[name]:
+        if variant in PROTECTION_OPTIONS:
+            for key, on in PROTECTION_OPTIONS[variant]:
                 self.set(key, on)
             return
-        if variant.startswith(XB_PREFIX):
-            name = variant[len(XB_PREFIX):]
-            if name not in XBUNDLER_OPTIONS:
-                raise ValueError(f"unknown xbundler option: {name}")
+        if variant in XBUNDLER_OPTIONS:
             return
         raise ValueError(f"unknown variant: {variant}")
 
@@ -181,11 +173,8 @@ class TmdProject:
             for key in ALL_XBUNDLER_KEYS:
                 self.set(key, "true")
             return
-        if variant.startswith(XB_PREFIX):
-            name = variant[len(XB_PREFIX):]
-            if name not in XBUNDLER_OPTIONS:
-                raise ValueError(f"unknown xbundler option: {name}")
-            for key in XBUNDLER_OPTIONS[name]:
+        if variant in XBUNDLER_OPTIONS:
+            for key in XBUNDLER_OPTIONS[variant]:
                 self.set(key, "true")
 
 

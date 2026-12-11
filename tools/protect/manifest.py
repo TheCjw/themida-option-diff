@@ -24,20 +24,14 @@ def flipped_keys(variant: str, bundled: bool = False) -> Dict[str, str]:
         for pairs in tmd.PROTECTION_OPTIONS.values():
             for key, on in pairs:
                 keys[key] = on
-    elif variant.startswith(tmd.OPT_PREFIX):
-        name = variant[len(tmd.OPT_PREFIX):]
-        if name not in tmd.PROTECTION_OPTIONS:
-            raise ValueError(f"unknown option: {name}")
-        for key, on in tmd.PROTECTION_OPTIONS[name]:
+    elif variant in tmd.PROTECTION_OPTIONS:
+        for key, on in tmd.PROTECTION_OPTIONS[variant]:
             keys[key] = on
     if bundled:
         if variant == tmd.ALL_ON:
             keys.update({k: "true" for k in tmd.ALL_XBUNDLER_KEYS})
-        elif variant.startswith(tmd.XB_PREFIX):
-            name = variant[len(tmd.XB_PREFIX):]
-            if name not in tmd.XBUNDLER_OPTIONS:
-                raise ValueError(f"unknown xbundler option: {name}")
-            keys.update({k: "true" for k in tmd.XBUNDLER_OPTIONS[name]})
+        elif variant in tmd.XBUNDLER_OPTIONS:
+            keys.update({k: "true" for k in tmd.XBUNDLER_OPTIONS[variant]})
     return keys
 
 

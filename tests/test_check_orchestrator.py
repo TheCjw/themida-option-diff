@@ -8,7 +8,7 @@ BASELINE = Path(__file__).resolve().parents[1] / "tmd" / "baseline.tmd"
 
 def test_roundtrip_ok_when_identical(tmp_path):
     proj = tmd.render(
-        BASELINE, variant="opt__ANTIDEBUG",
+        BASELINE, variant="antidebug_on",
         input_file="i", output_file="o", bundled=False,
     )
     p = tmp_path / "v.tmd"
@@ -57,9 +57,9 @@ def test_select_cells_smoke():
 
 
 def test_select_cells_variant_filter():
-    args = orch.parse_args(["--variant", "opt__COMPRESSION"])
+    args = orch.parse_args(["--variant", "compression_on"])
     cells = orch.select_cells(args)
-    assert all(c.variant == "opt__COMPRESSION" for c in cells)
+    assert all(c.variant == "compression_on" for c in cells)
     assert len(cells) == 1
 
 

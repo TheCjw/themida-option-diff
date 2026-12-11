@@ -34,14 +34,14 @@ def test_correlation_axes():
     assert {c.variant for c in version_axis} == {"baseline", "all_on"}
     assert {c.variant for c in arch_axis} == {"baseline", "all_on"}
     assert {c.variant for c in bundled_axis} == set(tmd.bundled_variant_names())
-    assert "xb__HOOK_GETPROFILE" in {c.variant for c in bundled_axis}
-    assert "xb__MAXIMIZE_SPEED" in {c.variant for c in bundled_axis}
+    assert "xbundler_hook_getprofile_on" in {c.variant for c in bundled_axis}
+    assert "xbundler_maximize_speed_on" in {c.variant for c in bundled_axis}
 
 
 def test_cell_naming_and_paths():
-    c = matrix.Cell("3.2.4", "x64", "plain", "opt__ANTIDEBUG")
-    assert c.output_name == "opt__ANTIDEBUG.exe"
-    assert c.tmd_name == "opt__ANTIDEBUG.tmd"
+    c = matrix.Cell("3.2.4", "x64", "plain", "antidebug_on")
+    assert c.output_name == "antidebug_on.exe"
+    assert c.tmd_name == "antidebug_on.tmd"
     assert c.rel_dir() == Path("3.2.4") / "x64" / "plain"
     assert not c.bundled
     assert matrix.Cell("3.2.4", "x64", "bundled", "baseline").bundled
@@ -49,19 +49,19 @@ def test_cell_naming_and_paths():
 
 def test_flipped_keys_variants():
     assert manifest.flipped_keys("baseline") == {}
-    assert manifest.flipped_keys("opt__ANTIDEBUG") == {"OPTION_PROTECTION_IS_ANTIDEBUG": "true"}
-    assert manifest.flipped_keys("opt__VMWARE_SUPPORT") == {"OPTION_PROTECTION_IS_VMWARE_SUPPORT": "false"}
-    comp = manifest.flipped_keys("opt__COMPRESSION")
+    assert manifest.flipped_keys("antidebug_on") == {"OPTION_PROTECTION_IS_ANTIDEBUG": "true"}
+    assert manifest.flipped_keys("vm_detection_on") == {"OPTION_PROTECTION_IS_VMWARE_SUPPORT": "false"}
+    comp = manifest.flipped_keys("compression_on")
     assert len(comp) == 3 and all(v == "true" for v in comp.values())
     assert set(manifest.flipped_keys("all_on")) == set(tmd.ALL_PROTECTION_KEYS)
     assert set(manifest.flipped_keys("all_on", bundled=True)) == set(
         tmd.ALL_PROTECTION_KEYS
     ) | set(tmd.ALL_XBUNDLER_KEYS)
-    assert set(manifest.flipped_keys("xb__HOOK_GETPROFILE", bundled=True)) == {
+    assert set(manifest.flipped_keys("xbundler_hook_getprofile_on", bundled=True)) == {
         "OPTION_XBUNDLER_HOOK_FIND_NEXT_FILE",
         "OPTION_XBUNDLER_IS_SUPPORT_GETPRIVATEPROFILE",
     }
-    assert manifest.flipped_keys("xb__MAXIMIZE_SPEED", bundled=True) == {
+    assert manifest.flipped_keys("xbundler_maximize_speed_on", bundled=True) == {
         "OPTION_XBUNDLER_MAXIMIZE_SPEED": "true"
     }
 
@@ -80,7 +80,7 @@ def test_make_entry_and_write_manifest(tmp_path):
     out = tmp_path / "opt__ANTIDEBUG.exe"
     out.write_bytes(b"MZprotected")
 
-    cell = matrix.Cell("3.2.4", "x64", "plain", "opt__ANTIDEBUG")
+    cell = matrix.Cell("3.2.4", "x64", "plain", "antidebug_on")
     entry = manifest.make_entry(cell, src, out)
     assert entry.flipped_keys == {"OPTION_PROTECTION_IS_ANTIDEBUG": "true"}
     assert entry.source_sha256 and entry.output_sha256
@@ -88,8 +88,8 @@ def test_make_entry_and_write_manifest(tmp_path):
 
     path = manifest.write_manifest(tmp_path / "md", {entry.output: entry})
     loaded = json.loads(Path(path).read_text(encoding="utf-8"))
-    assert loaded["opt__ANTIDEBUG.exe"]["variant"] == "opt__ANTIDEBUG"
-    assert loaded["opt__ANTIDEBUG.exe"]["version"] == "3.2.4"
+    assert loaded["antidebug_on.exe"]["variant"] == "antidebug_on"
+    assert loaded["antidebug_on.exe"]["version"] == "3.2.4"
 
 
 def test_format_plan_mentions_count():

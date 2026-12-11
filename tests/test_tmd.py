@@ -26,7 +26,7 @@ def test_variant_names_count():
 
 def test_single_boolean_flip_isolates_one_key():
     proj = load()
-    proj.apply_variant("opt__ANTIDEBUG")
+    proj.apply_variant("antidebug_on")
     assert proj.get("OPTION_PROTECTION_IS_ANTIDEBUG") == "true"
     for key in tmd.ALL_PROTECTION_KEYS:
         if key != "OPTION_PROTECTION_IS_ANTIDEBUG":
@@ -36,7 +36,7 @@ def test_single_boolean_flip_isolates_one_key():
 def test_vmware_support_is_inverted():
     proj = load()
     assert proj.get("OPTION_PROTECTION_IS_VMWARE_SUPPORT") == "true"
-    proj.apply_variant("opt__VMWARE_SUPPORT")
+    proj.apply_variant("vm_detection_on")
     assert proj.get("OPTION_PROTECTION_IS_VMWARE_SUPPORT") == "false"
     proj.apply_variant("baseline")
     assert proj.get("OPTION_PROTECTION_IS_VMWARE_SUPPORT") == "true"
@@ -44,8 +44,8 @@ def test_vmware_support_is_inverted():
 
 def test_compression_flips_all_three_subkeys():
     proj = load()
-    proj.apply_variant("opt__COMPRESSION")
-    for key, on in tmd.PROTECTION_OPTIONS["COMPRESSION"]:
+    proj.apply_variant("compression_on")
+    for key, on in tmd.PROTECTION_OPTIONS["compression_on"]:
         assert proj.get(key) == on == "true", key
     assert proj.get("OPTION_PROTECTION_IS_ANTIDEBUG") == "false"
 
@@ -68,7 +68,7 @@ def test_fixed_keys_untouched_by_variant():
 def test_unknown_variant_raises():
     proj = load()
     with pytest.raises(ValueError):
-        proj.apply_variant("opt__NOPE")
+        proj.apply_variant("nope_on")
 
 
 def test_set_io():
@@ -102,14 +102,14 @@ def test_bundled_variant_names():
     names = tmd.bundled_variant_names()
     assert names[0] == "baseline"
     assert names[-1] == "all_on"
-    assert "xb__HOOK_GETPROFILE" in names
-    assert "xb__MAXIMIZE_SPEED" in names
+    assert "xbundler_hook_getprofile_on" in names
+    assert "xbundler_maximize_speed_on" in names
     assert len(names) == 2 + len(tmd.XBUNDLER_OPTIONS)
 
 
 def test_render_bundled_xbundler_group_variant():
     proj = tmd.render(
-        BASELINE, variant="xb__HOOK_GETPROFILE",
+        BASELINE, variant="xbundler_hook_getprofile_on",
         input_file="i", output_file="o", bundled=True,
     )
     assert proj.get("OPTION_XBUNDLER_IS_ENABLED") == "true"
@@ -122,7 +122,7 @@ def test_render_bundled_xbundler_group_variant():
 
 def test_render_bundled_maximize_speed_variant():
     proj = tmd.render(
-        BASELINE, variant="xb__MAXIMIZE_SPEED",
+        BASELINE, variant="xbundler_maximize_speed_on",
         input_file="i", output_file="o", bundled=True,
     )
     assert proj.get("OPTION_XBUNDLER_MAXIMIZE_SPEED") == "true"
@@ -170,9 +170,9 @@ def test_roundtrip_parse_dumps_stable():
 def test_render_full_cell():
     proj = tmd.render(
         BASELINE,
-        variant="opt__API_WRAPPER_ENABLED",
+        variant="api_wrapper_on",
         input_file=r"C:\in\cli.exe",
-        output_file=r"C:\out\opt__API_WRAPPER_ENABLED.exe",
+        output_file=r"C:\out\api_wrapper_on.exe",
         bundled=True,
     )
     assert proj.get("OPTION_PROTECTION_IS_API_WRAPPER_ENABLED") == "true"
