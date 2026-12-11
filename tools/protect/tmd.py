@@ -34,7 +34,7 @@ PROTECTION_OPTIONS: "OrderedDict[str, List[Tuple[str, str]]]" = OrderedDict(
 XBUNDLER_OPTIONS: "OrderedDict[str, List[str]]" = OrderedDict(
     [
         (
-            "xbundler_hook_getprofile_on",
+            "xbundler_findnextfile_getprofile_on",
             [
                 "OPTION_XBUNDLER_HOOK_FIND_NEXT_FILE",
                 "OPTION_XBUNDLER_IS_SUPPORT_GETPRIVATEPROFILE",

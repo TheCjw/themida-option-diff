@@ -27,7 +27,7 @@ Two executables are built from the same sources, controlled by the `USE_MYLIB` m
 fixed across all variants.
 
 When xbundler is enabled, two extra xbundler-only options are studied (see
-`XBUNDLER_OPTIONS`): `xbundler_hook_getprofile_on` (`HOOK_FIND_NEXT_FILE` +
+`XBUNDLER_OPTIONS`): `xbundler_findnextfile_getprofile_on` (`HOOK_FIND_NEXT_FILE` +
 `IS_SUPPORT_GETPRIVATEPROFILE` as one group) and `xbundler_maximize_speed_on`.
 
 ## Product matrix (19 per version)
@@ -35,10 +35,10 @@ When xbundler is enabled, two extra xbundler-only options are studied (see
 Every version in `versions.yaml` gets the same full structure, so versions can be
 compared like-for-like:
 
-- `<version> / x64 / plain` — all 11 protection variants (fine OFAT)
-- `<version> / x64 / bundled` — `baseline`, the two xbundler-option variants, and `all_on`
-- `<version> / x86 / plain` — `baseline` and `all_on` (arch comparison)
-- `<version> / x86 / bundled` — `baseline` and `all_on` (arch comparison, bundled)
+- `<version> / x64 / plain` 鈥?all 11 protection variants (fine OFAT)
+- `<version> / x64 / bundled` 鈥?`baseline`, the two xbundler-option variants, and `all_on`
+- `<version> / x86 / plain` 鈥?`baseline` and `all_on` (arch comparison)
+- `<version> / x86 / bundled` 鈥?`baseline` and `all_on` (arch comparison, bundled)
 
 That is 19 products per version (2 versions -> 38). Adding a version to `versions.yaml`
 adds another full set. Output layout:
@@ -71,7 +71,7 @@ xbundler variants (bundled, `out/<version>/<arch>/bundled/`, xbundler always ena
 | output | .tmd key(s) set true | xbundler behavior |
 |---|---|---|
 | `baseline.exe` | (none) | bundle `mylib.dll` + `data.bin`, all xbundler options off |
-| `xbundler_hook_getprofile_on.exe` | `OPTION_XBUNDLER_HOOK_FIND_NEXT_FILE` + `OPTION_XBUNDLER_IS_SUPPORT_GETPRIVATEPROFILE` | hook `FindNextFile` and support `GetPrivateProfileString` over bundled files |
+| `xbundler_findnextfile_getprofile_on.exe` | `OPTION_XBUNDLER_HOOK_FIND_NEXT_FILE` + `OPTION_XBUNDLER_IS_SUPPORT_GETPRIVATEPROFILE` | hook `FindNextFile` and support `GetPrivateProfileString` over bundled files |
 | `xbundler_maximize_speed_on.exe` | `OPTION_XBUNDLER_MAXIMIZE_SPEED` | maximize xbundler extraction/access speed |
 | `all_on.exe` | all protection options + all xbundler options | everything on |
 

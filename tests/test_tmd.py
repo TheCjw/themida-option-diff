@@ -102,14 +102,14 @@ def test_bundled_variant_names():
     names = tmd.bundled_variant_names()
     assert names[0] == "baseline"
     assert names[-1] == "all_on"
-    assert "xbundler_hook_getprofile_on" in names
+    assert "xbundler_findnextfile_getprofile_on" in names
     assert "xbundler_maximize_speed_on" in names
     assert len(names) == 2 + len(tmd.XBUNDLER_OPTIONS)
 
 
 def test_render_bundled_xbundler_group_variant():
     proj = tmd.render(
-        BASELINE, variant="xbundler_hook_getprofile_on",
+        BASELINE, variant="xbundler_findnextfile_getprofile_on",
         input_file="i", output_file="o", bundled=True,
     )
     assert proj.get("OPTION_XBUNDLER_IS_ENABLED") == "true"

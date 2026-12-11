@@ -56,7 +56,7 @@ def test_flipped_keys_variants():
     assert set(manifest.flipped_keys("all_on", bundled=True)) == set(
         tmd.ALL_PROTECTION_KEYS
     ) | set(tmd.ALL_XBUNDLER_KEYS)
-    assert set(manifest.flipped_keys("xbundler_hook_getprofile_on", bundled=True)) == {
+    assert set(manifest.flipped_keys("xbundler_findnextfile_getprofile_on", bundled=True)) == {
         "OPTION_XBUNDLER_HOOK_FIND_NEXT_FILE",
         "OPTION_XBUNDLER_IS_SUPPORT_GETPRIVATEPROFILE",
     }
