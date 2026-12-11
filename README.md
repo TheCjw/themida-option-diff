@@ -35,10 +35,10 @@ When xbundler is enabled, two extra xbundler-only options are studied (see
 Every version in `versions.yaml` gets the same full structure, so versions can be
 compared like-for-like:
 
-- `<version> / x64 / plain` 鈥?all 11 protection variants (fine OFAT)
-- `<version> / x64 / bundled` 鈥?`baseline`, the two xbundler-option variants, and `all_on`
-- `<version> / x86 / plain` 鈥?`baseline` and `all_on` (arch comparison)
-- `<version> / x86 / bundled` 鈥?`baseline` and `all_on` (arch comparison, bundled)
+- `<version> / x64 / plain` - all 11 protection variants (fine OFAT)
+- `<version> / x64 / bundled` - `baseline`, the two xbundler-option variants, and `all_on`
+- `<version> / x86 / plain` - `baseline` and `all_on` (arch comparison)
+- `<version> / x86 / bundled` - `baseline` and `all_on` (arch comparison, bundled)
 
 That is 19 products per version (2 versions -> 38). Adding a version to `versions.yaml`
 adds another full set. Output layout:
