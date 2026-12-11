@@ -1,0 +1,9 @@
+/build/
+/build-*/
+/out/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+*.log
+versions.yaml
