@@ -4,38 +4,37 @@ from pathlib import Path
 from tools.protect import manifest, matrix, tmd
 
 
-def test_default_matrix_has_19_cells():
-    cells = matrix.generate_cells()
-    assert len(cells) == 19
+VERSIONS = ["3.1.8.0", "3.2.4"]
 
 
-def test_base_cells_cover_all_variants():
-    cells = matrix.generate_cells()
-    base = [c for c in cells if c.version == "3.2.4" and c.arch == "x64" and c.bundler == "plain"]
+def test_matrix_cells_per_version():
+    cells = matrix.generate_cells(VERSIONS)
+    assert len(cells) == 34
+    for v in VERSIONS:
+        assert len([c for c in cells if c.version == v]) == 17
+
+
+def test_each_version_has_full_plain_ofat():
+    cells = matrix.generate_cells(["3.2.4"])
+    base = [c for c in cells if c.arch == "x64" and c.bundler == "plain"]
     assert sorted(c.variant for c in base) == sorted(tmd.variant_names())
     assert len(base) == 2 + len(tmd.PROTECTION_OPTIONS)
 
 
 def test_cells_are_unique():
-    cells = matrix.generate_cells()
+    cells = matrix.generate_cells(VERSIONS)
     keys = {(c.version, c.arch, c.bundler, c.variant) for c in cells}
     assert len(keys) == len(cells)
 
 
-def test_correlation_axes():
-    cells = matrix.generate_cells()
-    axis = [c for c in cells if not (c.version == "3.2.4" and c.arch == "x64" and c.bundler == "plain")]
-    assert len(axis) == 8
-
-    version_axis = [c for c in axis if c.version == "3.1.8.0"]
-    arch_axis = [c for c in axis if c.arch == "x86"]
-    bundled_axis = [c for c in axis if c.bundler == "bundled"]
-
-    assert {c.variant for c in version_axis} == {"baseline", "all_on"}
-    assert {c.variant for c in arch_axis} == {"baseline", "all_on"}
-    assert {c.variant for c in bundled_axis} == set(tmd.bundled_variant_names())
-    assert "xbundler_hook_getprofile_on" in {c.variant for c in bundled_axis}
-    assert "xbundler_maximize_speed_on" in {c.variant for c in bundled_axis}
+def test_per_version_axes():
+    cells = matrix.generate_cells(["3.2.4"])
+    x86 = [c for c in cells if c.arch == "x86"]
+    bundled = [c for c in cells if c.bundler == "bundled"]
+    assert {c.variant for c in x86} == {"baseline", "all_on"}
+    assert {c.variant for c in bundled} == set(tmd.bundled_variant_names())
+    assert "xbundler_hook_getprofile_on" in {c.variant for c in bundled}
+    assert "xbundler_maximize_speed_on" in {c.variant for c in bundled}
 
 
 def test_cell_naming_and_paths():
@@ -93,6 +92,6 @@ def test_make_entry_and_write_manifest(tmp_path):
 
 
 def test_format_plan_mentions_count():
-    cells = matrix.generate_cells()
+    cells = matrix.generate_cells(VERSIONS)
     text = matrix.format_plan(cells, Path("out"))
-    assert "19" in text
+    assert "34" in text

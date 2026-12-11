@@ -4,6 +4,7 @@ from tools.protect import check, tmd
 from tools.protect import __main__ as orch
 
 BASELINE = Path(__file__).resolve().parents[1] / "tmd" / "baseline.tmd"
+EXAMPLE_VERSIONS = Path(__file__).resolve().parents[1] / "versions.example.yaml"
 
 
 def test_roundtrip_ok_when_identical(tmp_path):
@@ -50,21 +51,21 @@ def test_roundtrip_added_keys_still_ok(tmp_path):
 
 def test_select_cells_smoke():
     args = orch.parse_args(["--smoke"])
-    cells = orch.select_cells(args)
-    assert len(cells) == 2
+    cells = orch.select_cells(args, ["3.1.8.0", "3.2.4"])
+    assert len(cells) == 4
     assert {c.variant for c in cells} == {"baseline", "all_on"}
-    assert all(c.version == "3.2.4" and c.arch == "x64" and c.bundler == "plain" for c in cells)
+    assert all(c.arch == "x64" and c.bundler == "plain" for c in cells)
 
 
 def test_select_cells_variant_filter():
     args = orch.parse_args(["--variant", "compression_on"])
-    cells = orch.select_cells(args)
+    cells = orch.select_cells(args, ["3.1.8.0", "3.2.4"])
     assert all(c.variant == "compression_on" for c in cells)
-    assert len(cells) == 1
+    assert len(cells) == 2
 
 
 def test_dry_run_returns_zero(capsys):
-    rc = orch.run(["--dry-run"])
+    rc = orch.run(["--dry-run", "--versions", str(EXAMPLE_VERSIONS)])
     assert rc == 0
     out = capsys.readouterr().out
-    assert "19" in out
+    assert "34" in out

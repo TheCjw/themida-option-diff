@@ -30,12 +30,17 @@ When xbundler is enabled, two extra xbundler-only options are studied (see
 `XBUNDLER_OPTIONS`): `xbundler_hook_getprofile_on` (`HOOK_FIND_NEXT_FILE` +
 `IS_SUPPORT_GETPRIVATEPROFILE` as one group) and `xbundler_maximize_speed_on`.
 
-## Product matrix (~19)
+## Product matrix (17 per version)
 
-Fine OFAT runs on a fixed base `3.2.4 / x64 / plain` (all 11 protection variants); the
-version and arch axes are compared at `baseline` and `all_on` only, and the xbundler
-axis (`3.2.4 / x64 / bundled`) runs `baseline`, the two xbundler-option variants, and
-`all_on`. Output layout:
+Every version in `versions.yaml` gets the same full structure, so versions can be
+compared like-for-like:
+
+- `<version> / x64 / plain` — all 11 protection variants (fine OFAT)
+- `<version> / x86 / plain` — `baseline` and `all_on` (arch comparison)
+- `<version> / x64 / bundled` — `baseline`, the two xbundler-option variants, and `all_on`
+
+That is 17 products per version (2 versions -> 34). Adding a version to `versions.yaml`
+adds another full set. Output layout:
 `out/<version>/<arch>/<bundler>/<variant>.exe`, with a `<variant>.tmd` snapshot and a
 `manifest.json` (variant, flipped keys, version, arch, source/output hashes) per directory.
 

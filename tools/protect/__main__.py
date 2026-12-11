@@ -46,15 +46,15 @@ def parse_args(argv=None) -> argparse.Namespace:
     return p.parse_args(argv)
 
 
-def select_cells(args: argparse.Namespace) -> List[Cell]:
-    cells = matrix.generate_cells(MatrixConfig())
+def select_cells(args: argparse.Namespace, versions: List[str]) -> List[Cell]:
+    cells = matrix.generate_cells(versions)
+    cfg = MatrixConfig()
     if args.smoke:
         cells = [
             c
             for c in cells
-            if c.version == "3.2.4"
-            and c.arch == "x64"
-            and c.bundler == "plain"
+            if c.arch == cfg.base_arch
+            and c.bundler == cfg.base_bundler
             and c.variant in ("baseline", "all_on")
         ]
     if args.variant:
@@ -71,13 +71,12 @@ def run(argv=None) -> int:
             pass
 
     args = parse_args(argv)
-    cells = select_cells(args)
+    registry = load_registry(args.versions)
+    cells = select_cells(args, list(registry.keys()))
 
     if args.dry_run:
         print(matrix.format_plan(cells, args.out))
         return 0
-
-    registry = load_registry(args.versions)
 
     per_dir: "Dict[Path, Dict[str, manifest.ManifestEntry]]" = defaultdict(dict)
     reports: List[check.KeyCompatReport] = []

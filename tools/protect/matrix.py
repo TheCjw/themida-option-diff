@@ -35,30 +35,26 @@ class Cell:
 
 @dataclass
 class MatrixConfig:
-    base_version: str = "3.2.4"
     base_arch: str = "x64"
     base_bundler: str = PLAIN
-    axis_version: str = "3.1.8.0"
     axis_arch: str = "x86"
     axis_bundler: str = BUNDLED
     corr_variants: Tuple[str, ...] = ("baseline", "all_on")
 
 
-def generate_cells(config: MatrixConfig | None = None) -> List[Cell]:
+def generate_cells(versions: List[str], config: MatrixConfig | None = None) -> List[Cell]:
     config = config or MatrixConfig()
     cells: List[Cell] = []
 
-    for variant in tmd.variant_names():
-        cells.append(Cell(config.base_version, config.base_arch, config.base_bundler, variant))
+    for version in versions:
+        for variant in tmd.variant_names():
+            cells.append(Cell(version, config.base_arch, config.base_bundler, variant))
 
-    for variant in config.corr_variants:
-        cells.append(Cell(config.axis_version, config.base_arch, config.base_bundler, variant))
+        for variant in config.corr_variants:
+            cells.append(Cell(version, config.axis_arch, config.base_bundler, variant))
 
-    for variant in config.corr_variants:
-        cells.append(Cell(config.base_version, config.axis_arch, config.base_bundler, variant))
-
-    for variant in tmd.bundled_variant_names():
-        cells.append(Cell(config.base_version, config.base_arch, config.axis_bundler, variant))
+        for variant in tmd.bundled_variant_names():
+            cells.append(Cell(version, config.base_arch, config.axis_bundler, variant))
 
     return cells
 
