@@ -21,12 +21,15 @@ def sha256_file(path) -> str:
 def flipped_keys(variant: str, bundled: bool = False) -> Dict[str, str]:
     keys: Dict[str, str] = {}
     if variant == tmd.ALL_ON:
-        keys.update({k: "true" for k in tmd.ALL_PROTECTION_KEYS})
+        for pairs in tmd.PROTECTION_OPTIONS.values():
+            for key, on in pairs:
+                keys[key] = on
     elif variant.startswith(tmd.OPT_PREFIX):
         name = variant[len(tmd.OPT_PREFIX):]
         if name not in tmd.PROTECTION_OPTIONS:
             raise ValueError(f"unknown option: {name}")
-        keys.update({k: "true" for k in tmd.PROTECTION_OPTIONS[name]})
+        for key, on in tmd.PROTECTION_OPTIONS[name]:
+            keys[key] = on
     if bundled:
         if variant == tmd.ALL_ON:
             keys.update({k: "true" for k in tmd.ALL_XBUNDLER_KEYS})

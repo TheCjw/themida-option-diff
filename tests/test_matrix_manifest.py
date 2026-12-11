@@ -50,6 +50,7 @@ def test_cell_naming_and_paths():
 def test_flipped_keys_variants():
     assert manifest.flipped_keys("baseline") == {}
     assert manifest.flipped_keys("opt__ANTIDEBUG") == {"OPTION_PROTECTION_IS_ANTIDEBUG": "true"}
+    assert manifest.flipped_keys("opt__VMWARE_SUPPORT") == {"OPTION_PROTECTION_IS_VMWARE_SUPPORT": "false"}
     comp = manifest.flipped_keys("opt__COMPRESSION")
     assert len(comp) == 3 and all(v == "true" for v in comp.values())
     assert set(manifest.flipped_keys("all_on")) == set(tmd.ALL_PROTECTION_KEYS)

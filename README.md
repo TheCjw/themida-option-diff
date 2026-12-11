@@ -55,7 +55,7 @@ Protection variants (plain, `out/<version>/<arch>/plain/`):
 | `opt__ENTRYPOINT_OBFUSCATION.exe` | `OPTION_PROTECTION_IS_ENTRYPOINT_OBFUSCATION` | obfuscate the original entry point |
 | `opt__ANTIPATCHING.exe` | `OPTION_PROTECTION_IS_ANTIPATCHING` | anti-patching / anti-tampering of the file on disk |
 | `opt__SANDBOX_MONITORS.exe` | `OPTION_PROTECTION_IS_SANDBOX_MONITORS` | detect sandbox/monitoring environments |
-| `opt__VMWARE_SUPPORT.exe` | `OPTION_PROTECTION_IS_VMWARE_SUPPORT` | allow running under VMware/virtual machines |
+| `opt__VMWARE_SUPPORT.exe` | `OPTION_PROTECTION_IS_VMWARE_SUPPORT=false` | **inverted key**: `false` enables VM detection (blocks virtual machines); `true` (baseline) allows running on a VM. This variant sets it `false`, so the exe refuses to run under a VM |
 | `opt__INTEGRITY_CHECKS.exe` | `OPTION_MACROS_INTEGRITY_CHECKS` | runtime code integrity (CRC) checks |
 | `opt__COMPRESSION.exe` | `OPTION_COMPRESSION_COMPRESS_APPLICATION` + `_RESOURCES` + `_SECUREENGINE` | compress application, resources and SecureEngine |
 | `all_on.exe` | all of the above | every protection option on |

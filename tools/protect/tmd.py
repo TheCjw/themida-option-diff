@@ -12,22 +12,22 @@ ALL_ON = "all_on"
 OPT_PREFIX = "opt__"
 XB_PREFIX = "xb__"
 
-PROTECTION_OPTIONS: "OrderedDict[str, List[str]]" = OrderedDict(
+PROTECTION_OPTIONS: "OrderedDict[str, List[Tuple[str, str]]]" = OrderedDict(
     [
-        ("ANTIDEBUG", ["OPTION_PROTECTION_IS_ANTIDEBUG"]),
-        ("API_WRAPPER_ENABLED", ["OPTION_PROTECTION_IS_API_WRAPPER_ENABLED"]),
-        ("FILE_REGISTRY_MONITORS", ["OPTION_PROTECTION_IS_FILE_REGISTRY_MONITORS"]),
-        ("ENTRYPOINT_OBFUSCATION", ["OPTION_PROTECTION_IS_ENTRYPOINT_OBFUSCATION"]),
-        ("ANTIPATCHING", ["OPTION_PROTECTION_IS_ANTIPATCHING"]),
-        ("SANDBOX_MONITORS", ["OPTION_PROTECTION_IS_SANDBOX_MONITORS"]),
-        ("VMWARE_SUPPORT", ["OPTION_PROTECTION_IS_VMWARE_SUPPORT"]),
-        ("INTEGRITY_CHECKS", ["OPTION_MACROS_INTEGRITY_CHECKS"]),
+        ("ANTIDEBUG", [("OPTION_PROTECTION_IS_ANTIDEBUG", "true")]),
+        ("API_WRAPPER_ENABLED", [("OPTION_PROTECTION_IS_API_WRAPPER_ENABLED", "true")]),
+        ("FILE_REGISTRY_MONITORS", [("OPTION_PROTECTION_IS_FILE_REGISTRY_MONITORS", "true")]),
+        ("ENTRYPOINT_OBFUSCATION", [("OPTION_PROTECTION_IS_ENTRYPOINT_OBFUSCATION", "true")]),
+        ("ANTIPATCHING", [("OPTION_PROTECTION_IS_ANTIPATCHING", "true")]),
+        ("SANDBOX_MONITORS", [("OPTION_PROTECTION_IS_SANDBOX_MONITORS", "true")]),
+        ("VMWARE_SUPPORT", [("OPTION_PROTECTION_IS_VMWARE_SUPPORT", "false")]),
+        ("INTEGRITY_CHECKS", [("OPTION_MACROS_INTEGRITY_CHECKS", "true")]),
         (
             "COMPRESSION",
             [
-                "OPTION_COMPRESSION_COMPRESS_APPLICATION",
-                "OPTION_COMPRESSION_COMPRESS_RESOURCES",
-                "OPTION_COMPRESSION_COMPRESS_SECUREENGINE",
+                ("OPTION_COMPRESSION_COMPRESS_APPLICATION", "true"),
+                ("OPTION_COMPRESSION_COMPRESS_RESOURCES", "true"),
+                ("OPTION_COMPRESSION_COMPRESS_SECUREENGINE", "true"),
             ],
         ),
     ]
@@ -46,12 +46,22 @@ XBUNDLER_OPTIONS: "OrderedDict[str, List[str]]" = OrderedDict(
     ]
 )
 
-ALL_PROTECTION_KEYS: List[str] = [
-    key for keys in PROTECTION_OPTIONS.values() for key in keys
-]
+PROTECTION_KEY_ON_VALUE: Dict[str, str] = {
+    key: on for pairs in PROTECTION_OPTIONS.values() for (key, on) in pairs
+}
+
+ALL_PROTECTION_KEYS: List[str] = list(PROTECTION_KEY_ON_VALUE.keys())
 ALL_XBUNDLER_KEYS: List[str] = [
     key for keys in XBUNDLER_OPTIONS.values() for key in keys
 ]
+
+
+def on_value(key: str) -> str:
+    return PROTECTION_KEY_ON_VALUE[key]
+
+
+def off_value(key: str) -> str:
+    return "false" if PROTECTION_KEY_ON_VALUE[key] == "true" else "true"
 
 
 def variant_names() -> List[str]:
@@ -144,20 +154,20 @@ class TmdProject:
 
     def apply_variant(self, variant: str) -> None:
         for key in ALL_PROTECTION_KEYS:
-            self.set(key, "false")
+            self.set(key, off_value(key))
 
         if variant == BASELINE:
             return
         if variant == ALL_ON:
             for key in ALL_PROTECTION_KEYS:
-                self.set(key, "true")
+                self.set(key, on_value(key))
             return
         if variant.startswith(OPT_PREFIX):
             name = variant[len(OPT_PREFIX):]
             if name not in PROTECTION_OPTIONS:
                 raise ValueError(f"unknown protection option: {name}")
-            for key in PROTECTION_OPTIONS[name]:
-                self.set(key, "true")
+            for key, on in PROTECTION_OPTIONS[name]:
+                self.set(key, on)
             return
         if variant.startswith(XB_PREFIX):
             name = variant[len(XB_PREFIX):]

@@ -14,7 +14,7 @@ def load():
 def test_baseline_all_protection_off():
     proj = load()
     for key in tmd.ALL_PROTECTION_KEYS:
-        assert proj.get(key) == "false", key
+        assert proj.get(key) == tmd.off_value(key), key
 
 
 def test_variant_names_count():
@@ -30,14 +30,23 @@ def test_single_boolean_flip_isolates_one_key():
     assert proj.get("OPTION_PROTECTION_IS_ANTIDEBUG") == "true"
     for key in tmd.ALL_PROTECTION_KEYS:
         if key != "OPTION_PROTECTION_IS_ANTIDEBUG":
-            assert proj.get(key) == "false", key
+            assert proj.get(key) == tmd.off_value(key), key
+
+
+def test_vmware_support_is_inverted():
+    proj = load()
+    assert proj.get("OPTION_PROTECTION_IS_VMWARE_SUPPORT") == "true"
+    proj.apply_variant("opt__VMWARE_SUPPORT")
+    assert proj.get("OPTION_PROTECTION_IS_VMWARE_SUPPORT") == "false"
+    proj.apply_variant("baseline")
+    assert proj.get("OPTION_PROTECTION_IS_VMWARE_SUPPORT") == "true"
 
 
 def test_compression_flips_all_three_subkeys():
     proj = load()
     proj.apply_variant("opt__COMPRESSION")
-    for key in tmd.PROTECTION_OPTIONS["COMPRESSION"]:
-        assert proj.get(key) == "true", key
+    for key, on in tmd.PROTECTION_OPTIONS["COMPRESSION"]:
+        assert proj.get(key) == on == "true", key
     assert proj.get("OPTION_PROTECTION_IS_ANTIDEBUG") == "false"
 
 
@@ -45,7 +54,7 @@ def test_all_on_sets_every_controlled_key():
     proj = load()
     proj.apply_variant("all_on")
     for key in tmd.ALL_PROTECTION_KEYS:
-        assert proj.get(key) == "true", key
+        assert proj.get(key) == tmd.on_value(key), key
 
 
 def test_fixed_keys_untouched_by_variant():
@@ -108,7 +117,7 @@ def test_render_bundled_xbundler_group_variant():
     assert proj.get("OPTION_XBUNDLER_IS_SUPPORT_GETPRIVATEPROFILE") == "true"
     assert proj.get("OPTION_XBUNDLER_MAXIMIZE_SPEED") == "false"
     for key in tmd.ALL_PROTECTION_KEYS:
-        assert proj.get(key) == "false", key
+        assert proj.get(key) == tmd.off_value(key), key
 
 
 def test_render_bundled_maximize_speed_variant():
@@ -126,7 +135,7 @@ def test_render_bundled_all_on_sets_protection_and_xbundler():
         input_file="i", output_file="o", bundled=True,
     )
     for key in tmd.ALL_PROTECTION_KEYS:
-        assert proj.get(key) == "true", key
+        assert proj.get(key) == tmd.on_value(key), key
     for key in tmd.ALL_XBUNDLER_KEYS:
         assert proj.get(key) == "true", key
 
