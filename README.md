@@ -39,6 +39,40 @@ axis (`3.2.4 / x64 / bundled`) runs `baseline`, the two xbundler-option variants
 `out/<version>/<arch>/<bundler>/<variant>.exe`, with a `<variant>.tmd` snapshot and a
 `manifest.json` (variant, flipped keys, version, arch, source/output hashes) per directory.
 
+## Output reference
+
+Each output's name encodes the protection it enables. `baseline` enables none (the
+reference point); `all_on` enables every option in its column.
+
+Protection variants (plain, `out/<version>/<arch>/plain/`):
+
+| output | .tmd key(s) set true | protection |
+|---|---|---|
+| `baseline.exe` | (none) | all protection off, reference |
+| `opt__ANTIDEBUG.exe` | `OPTION_PROTECTION_IS_ANTIDEBUG` | anti-debugger detection |
+| `opt__API_WRAPPER_ENABLED.exe` | `OPTION_PROTECTION_IS_API_WRAPPER_ENABLED` | advanced API wrapping (hides/redirects imported APIs) |
+| `opt__FILE_REGISTRY_MONITORS.exe` | `OPTION_PROTECTION_IS_FILE_REGISTRY_MONITORS` | detect file/registry monitors (ProcMon, RegMon) |
+| `opt__ENTRYPOINT_OBFUSCATION.exe` | `OPTION_PROTECTION_IS_ENTRYPOINT_OBFUSCATION` | obfuscate the original entry point |
+| `opt__ANTIPATCHING.exe` | `OPTION_PROTECTION_IS_ANTIPATCHING` | anti-patching / anti-tampering of the file on disk |
+| `opt__SANDBOX_MONITORS.exe` | `OPTION_PROTECTION_IS_SANDBOX_MONITORS` | detect sandbox/monitoring environments |
+| `opt__VMWARE_SUPPORT.exe` | `OPTION_PROTECTION_IS_VMWARE_SUPPORT` | allow running under VMware/virtual machines |
+| `opt__INTEGRITY_CHECKS.exe` | `OPTION_MACROS_INTEGRITY_CHECKS` | runtime code integrity (CRC) checks |
+| `opt__COMPRESSION.exe` | `OPTION_COMPRESSION_COMPRESS_APPLICATION` + `_RESOURCES` + `_SECUREENGINE` | compress application, resources and SecureEngine |
+| `all_on.exe` | all of the above | every protection option on |
+
+xbundler variants (bundled, `out/<version>/<arch>/bundled/`, xbundler always enabled):
+
+| output | .tmd key(s) set true | xbundler behavior |
+|---|---|---|
+| `baseline.exe` | (none) | bundle `mylib.dll` + `data.bin`, all xbundler options off |
+| `xb__HOOK_GETPROFILE.exe` | `OPTION_XBUNDLER_HOOK_FIND_NEXT_FILE` + `OPTION_XBUNDLER_IS_SUPPORT_GETPRIVATEPROFILE` | hook `FindNextFile` and support `GetPrivateProfileString` over bundled files |
+| `xb__MAXIMIZE_SPEED.exe` | `OPTION_XBUNDLER_MAXIMIZE_SPEED` | maximize xbundler extraction/access speed |
+| `all_on.exe` | all protection options + all xbundler options | everything on |
+
+Fixed in every variant (never flipped): `OPTION_PROTECTION_IS_SPEED_OVER_PROTECTION=true`,
+`OPTION_PROTECTION_IS_SIZE_OVER_PROTECTION=false`,
+`OPTION_PROTECTION_IS_OPTIMIZE_WINDOWS_ARM=true`, and the code-virtualization VM block.
+
 ## Usage
 
 Prerequisites: [uv](https://docs.astral.sh/uv/), CMake, Visual Studio 2022, and two
