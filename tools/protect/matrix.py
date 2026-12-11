@@ -50,11 +50,14 @@ def generate_cells(versions: List[str], config: MatrixConfig | None = None) -> L
         for variant in tmd.variant_names():
             cells.append(Cell(version, config.base_arch, config.base_bundler, variant))
 
+        for variant in tmd.bundled_variant_names():
+            cells.append(Cell(version, config.base_arch, config.axis_bundler, variant))
+
         for variant in config.corr_variants:
             cells.append(Cell(version, config.axis_arch, config.base_bundler, variant))
 
-        for variant in tmd.bundled_variant_names():
-            cells.append(Cell(version, config.base_arch, config.axis_bundler, variant))
+        for variant in config.corr_variants:
+            cells.append(Cell(version, config.axis_arch, config.axis_bundler, variant))
 
     return cells
 

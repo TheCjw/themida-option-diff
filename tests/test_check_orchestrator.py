@@ -68,4 +68,4 @@ def test_dry_run_returns_zero(capsys):
     rc = orch.run(["--dry-run", "--versions", str(EXAMPLE_VERSIONS)])
     assert rc == 0
     out = capsys.readouterr().out
-    assert "34" in out
+    assert "38" in out

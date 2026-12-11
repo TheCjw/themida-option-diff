@@ -9,9 +9,9 @@ VERSIONS = ["3.1.8.0", "3.2.4"]
 
 def test_matrix_cells_per_version():
     cells = matrix.generate_cells(VERSIONS)
-    assert len(cells) == 34
+    assert len(cells) == 38
     for v in VERSIONS:
-        assert len([c for c in cells if c.version == v]) == 17
+        assert len([c for c in cells if c.version == v]) == 19
 
 
 def test_each_version_has_full_plain_ofat():
@@ -29,12 +29,12 @@ def test_cells_are_unique():
 
 def test_per_version_axes():
     cells = matrix.generate_cells(["3.2.4"])
-    x86 = [c for c in cells if c.arch == "x86"]
-    bundled = [c for c in cells if c.bundler == "bundled"]
-    assert {c.variant for c in x86} == {"baseline", "all_on"}
-    assert {c.variant for c in bundled} == set(tmd.bundled_variant_names())
-    assert "xbundler_hook_getprofile_on" in {c.variant for c in bundled}
-    assert "xbundler_maximize_speed_on" in {c.variant for c in bundled}
+    x86_plain = [c for c in cells if c.arch == "x86" and c.bundler == "plain"]
+    x86_bundled = [c for c in cells if c.arch == "x86" and c.bundler == "bundled"]
+    x64_bundled = [c for c in cells if c.arch == "x64" and c.bundler == "bundled"]
+    assert {c.variant for c in x86_plain} == {"baseline", "all_on"}
+    assert {c.variant for c in x86_bundled} == {"baseline", "all_on"}
+    assert {c.variant for c in x64_bundled} == set(tmd.bundled_variant_names())
 
 
 def test_cell_naming_and_paths():
@@ -94,4 +94,4 @@ def test_make_entry_and_write_manifest(tmp_path):
 def test_format_plan_mentions_count():
     cells = matrix.generate_cells(VERSIONS)
     text = matrix.format_plan(cells, Path("out"))
-    assert "34" in text
+    assert "38" in text
