@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(themida_samples LANGUAGES CXX)
+project(themida_option_diff LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

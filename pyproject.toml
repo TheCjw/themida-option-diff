@@ -1,7 +1,7 @@
 [project]
-name = "themida-samples"
+name = "themida-option-diff"
 version = "0.1.0"
-description = "Themida v3 protection differential sample set"
+description = "Themida v3 per-option protection differential sample set"
 requires-python = ">=3.10"
 dependencies = [
     "pyyaml>=6.0",

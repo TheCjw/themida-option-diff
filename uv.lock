@@ -160,7 +160,7 @@ wheels = [
 ]
 
 [[package]]
-name = "themida-samples"
+name = "themida-option-diff"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

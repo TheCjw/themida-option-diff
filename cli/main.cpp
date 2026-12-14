@@ -60,7 +60,7 @@ std::wstring module_path()
 void group_console()
 {
     mark_begin("console");
-    std::printf("    hello from themida-samples cli\n");
+    std::printf("    hello from themida-option-diff cli\n");
     mark_end("console", "ok");
 }
 
@@ -169,7 +169,7 @@ void group_file()
 void group_crypto()
 {
     mark_begin("crypto");
-    const char message[] = "themida-samples crypto group";
+    const char message[] = "themida-option-diff crypto group";
     unsigned char digest[32] = {};
     const int ok = cli_sha256(message, sizeof(message) - 1, digest);
     if (ok) {

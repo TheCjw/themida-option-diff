@@ -1,4 +1,4 @@
-# themida-samples
+# themida-option-diff
 
 A sample set for studying Themida v3 protection mechanisms by differential analysis.
 Starting from an all-off baseline, it flips one protection option at a time (OFAT) plus
